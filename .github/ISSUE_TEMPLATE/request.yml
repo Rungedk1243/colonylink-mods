@@ -1,0 +1,37 @@
+name: Ask for a mod or correct the list
+description: A mod is missing on the list, or something on it is wrong.
+title: "List: "
+labels: ["request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue and your GitHub name are public.** Do not attach logs, saves or desync reports. Leave out names of players, Steam IDs and email addresses. If we need a file, send it to the host or to Runge directly.
+  - type: input
+    id: mod
+    attributes:
+      label: Mod
+      description: One mod for each issue.
+    validations:
+      required: true
+  - type: input
+    id: steam
+    attributes:
+      label: Steam link
+      placeholder: https://steamcommunity.com/sharedfiles/filedetails/?id=...
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is missing or wrong?
+      description: If you ask for a new mod, write what you use it for. That tells us what to test first.
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: I attached no logs, saves or desync reports, and wrote no names of players, Steam IDs or email addresses.
+          required: true

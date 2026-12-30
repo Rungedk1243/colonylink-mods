@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: The list of tested mods
+    url: https://rungedk1243.github.io/colonylink-mods/
+    about: Look here first. It says what to avoid, and what to do when something goes wrong.

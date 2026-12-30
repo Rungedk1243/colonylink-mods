@@ -1,0 +1,77 @@
+name: Problem with a mod
+description: A mod did something wrong in a shared ColonyLink game.
+title: "Problem: "
+labels: ["problem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue and your GitHub name are public.** Do not attach logs, saves or desync reports. Leave out names of players, Steam IDs and email addresses. If we need a file, send it to the host or to Runge directly.
+  - type: input
+    id: mod
+    attributes:
+      label: Mod
+      description: One mod for each issue.
+    validations:
+      required: true
+  - type: input
+    id: steam
+    attributes:
+      label: Steam link
+      placeholder: https://steamcommunity.com/sharedfiles/filedetails/?id=...
+    validations:
+      required: true
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version
+      description: You find it on the Mods page in the game. If there is none, write the date of the last update on Steam.
+  - type: input
+    id: colonylink-version
+    attributes:
+      label: ColonyLink version
+      description: It is in the ColonyLink window in the game.
+    validations:
+      required: true
+  - type: dropdown
+    id: players
+    attributes:
+      label: Number of players
+      options: ["2", "3", "4", "5", "6", "7", "8"]
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you do?
+      description: The last things before it went wrong, and who did them (the host or a guest).
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: If the game showed a message, write it here without names.
+    validations:
+      required: true
+  - type: dropdown
+    id: same
+    attributes:
+      label: Did everybody see the same?
+      options: ["Yes", "No, it was different for some", "I do not know"]
+    validations:
+      required: true
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen again?
+      options: ["Yes, every time", "Sometimes", "No, only once", "I have not tried"]
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: I attached no logs, saves or desync reports, and wrote no names of players, Steam IDs or email addresses.
+          required: true

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>RimWorld mods tested with ColonyLink</title>
+<meta name="description" content="Which RimWorld mods work in a shared ColonyLink game, what to avoid, and how to try a new one.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23245b52'/%3E%3Cpath d='M4 8.5l2.7 2.7L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root {
+  --page: #eef1ee; --card: #fbfcfa; --ink: #1c2522; --soft: #4f5d58; --line: #cdd5d0; --link: #0f5a4e; --focus: #b4550a;
+  --works: #17633a; --works-bg: #d9efdf; --limits: #7a4a00; --limits-bg: #fae7c3; --partly: #2f5276; --partly-bg: #dde8f3;
+  --nottested: #4a5350; --nottested-bg: #e1e5e2; --broken: #932020; --broken-bg: #f8dcd9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #141a18; --card: #1d2522; --ink: #e6ece8; --soft: #a5b3ad; --line: #35423d; --link: #86d3c0; --focus: #f0a052;
+    --works: #93dcab; --works-bg: #1b3d29; --limits: #f2c572; --limits-bg: #45330f; --partly: #a9cbec; --partly-bg: #22384e;
+    --nottested: #c0cac5; --nottested-bg: #333d39; --broken: #f5a9a1; --broken-bg: #4b2220;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.55 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+.wrap { max-width: 60rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .75rem; text-wrap: balance; }
+h2 { font-size: 1.4rem; line-height: 1.25; margin: 3.25rem 0 .75rem; }
+h3 { font-size: 1.05rem; line-height: 1.35; margin: 0; }
+p, ul, ol { margin: 0 0 .9rem; }
+header p, section > p, section > ol, section > ul { max-width: 42rem; }
+a { color: var(--link); text-underline-offset: .15em; }
+a:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.lead { font-size: 1.1rem; }
+.facts { color: var(--soft); }
+nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding: 0; margin: 1.25rem 0 0; }
+nav li { margin: 0; }
+nav a { display: inline-block; padding: .35rem 0; }
+main li + li { margin-top: .35rem; }
+
+.tools { display: none; gap: .75rem; margin: 0 0 1rem; }
+.js .tools { display: grid; }
+.tools label { font-weight: 600; }
+.tools input { display: block; width: 100%; max-width: 26rem; margin-top: .3rem; padding: .6rem .75rem; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--soft); border-radius: 6px; }
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+.filters button { font: inherit; padding: .45rem .8rem; color: var(--ink); background: var(--card); border: 1px solid var(--soft); border-radius: 6px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.shown { margin: 0; color: var(--soft); }
+
+.mods { list-style: none; padding: 0; margin: 0; max-width: none !important; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.mod { display: grid; gap: .6rem 2rem; padding: 1rem; margin: 0 !important; }
+.mod { box-shadow: 0 -1px 0 var(--line); }
+.mod[hidden] { display: none; }
+.mod p { margin: .35rem 0 0; }
+.mod h3 { overflow-wrap: anywhere; }
+.small { font-size: .9rem; color: var(--soft); }
+.grade { display: inline-block; padding: .1rem .55rem; border-radius: 4px; font-size: .9rem; font-weight: 600; }
+.works { color: var(--works); background: var(--works-bg); }
+.limits { color: var(--limits); background: var(--limits-bg); }
+.partly { color: var(--partly); background: var(--partly-bg); }
+.nottested { color: var(--nottested); background: var(--nottested-bg); }
+.broken { color: var(--broken); background: var(--broken-bg); }
+dl { margin: 0; }
+.mod dl > div + div { margin-top: .4rem; }
+.mod dt { font-size: .9rem; font-weight: 600; color: var(--soft); }
+.mod dd { margin: 0; }
+.avoid dt, .avoid dd { color: var(--limits); font-weight: 600; }
+.none { padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+
+.meaning > div, .trouble > article { padding: 1rem 0; border-top: 1px solid var(--line); }
+.meaning dt { margin-bottom: .35rem; }
+.meaning dd { margin: 0; max-width: 42rem; }
+.trouble h3 { margin-bottom: .35rem; }
+.trouble p, .trouble ul { max-width: 42rem; }
+.trouble article > :last-child { margin-bottom: 0; }
+footer { margin-top: 3.25rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--soft); }
+@media (min-width: 46rem) {
+  .wrap { padding-top: 3rem; }
+  .mod { grid-template-columns: 16rem 1fr; padding: 1.1rem 1.25rem; }
+  .mod dl > div { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; }
+  .mod dt { padding-top: .1rem; }
+  .meaning > div { display: grid; grid-template-columns: 14rem 1fr; gap: 1rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>RimWorld mods tested with ColonyLink</h1>
+  <p class="lead">ColonyLink lets friends play one RimWorld colony together. This page shows which other mods we have tested in a shared game, what to avoid, and what nobody has tried yet.</p>
+  <p class="facts">For ColonyLink {{version}} and RimWorld {{game}}. Last tested on {{date}}. {{total}} mods.</p>
+  <p><strong>These are automatic tests on one computer.</strong> The game played by itself, with two players in the same colony. Nobody sat and played, so a mod can still have problems that the tests did not see.</p>
+  <nav aria-label="On this page"><ul>
+    <li><a href="#mods">The mods</a></li>
+    <li><a href="#results">What the results mean</a></li>
+    <li><a href="#trouble">When something goes wrong</a></li>
+    <li><a href="#avoid">What not to do</a></li>
+    <li><a href="#new">Try a new mod</a></li>
+    <li><a href="#report">Report a problem or ask for a mod</a></li>
+  </ul></nav>
+</header>
+<main>
+<section id="mods" aria-labelledby="h-mods">
+  <h2 id="h-mods">The mods</h2>
+  <p>Each name links to the mod's page on Steam. A result is for the version we tested on that date. If the mod has been updated since, treat it as not tested.</p>
+  <div class="tools">
+    <label>Search
+      <input id="search" type="search" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="filters" role="group" aria-label="Show by result">
+{{filters}}
+    </div>
+    <p class="shown" id="shown" role="status"></p>
+  </div>
+  <ul class="mods" id="list">
+{{mods}}
+  </ul>
+  <p class="none" id="none" hidden>No mod on the list matches. A mod that is not here has not been tested. You can <a href="{{repo}}/issues/new?template=request.yml" rel="noopener noreferrer">ask for it</a>.</p>
+</section>
+
+<section id="results" aria-labelledby="h-results">
+  <h2 id="h-results">What the results mean</h2>
+  <dl class="meaning">
+    <div><dt><span class="grade works">Works</span></dt><dd>Everything we know the mod can do was tried in a shared game, and all players kept the same colony. Use it.</dd></div>
+    <div><dt><span class="grade limits">Works with limits</span></dt><dd>You can use it, but read the line "Watch out" first and tell your friends.</dd></div>
+    <div><dt><span class="grade partly">Only partly tested</span></dt><dd>The mod ran in a shared game and all players kept the same colony. Some of its buttons or features were not tried. Look at "Not tried", and test those on a copy of your save first.</dd></div>
+    <div><dt><span class="grade nottested">Not tested</span></dt><dd>We know nothing about it. This is also true for every mod that is not on the list. Try it on a copy of your save, as described <a href="#new">below</a>.</dd></div>
+    <div><dt><span class="grade broken">Does not work</span></dt><dd>It makes the players' games different, or it breaks the shared game. Turn it off for everybody before you play together.</dd></div>
+  </dl>
+  <p>With the mod ColonyLink Compat turned on, you see the same results on the Mods page in the game. There they also tell you if your version is another one than the one we tested.</p>
+</section>
+
+<section id="trouble" aria-labelledby="h-trouble">
+  <h2 id="h-trouble">When something goes wrong</h2>
+  <p>Press Esc and open ColonyLink. The light there tells you how the shared game is doing. Green: no known problem. Yellow: ColonyLink is working on something, or it soon needs you. Red: the shared game does not work, and the text says what to do.</p>
+  <div class="trouble">
+    <article>
+      <h3>A friend cannot join</h3>
+      <p>Your games are not set up the same way. A window shows your friend every difference. Everybody needs:</p>
+      <ul>
+        <li>the same version of RimWorld and ColonyLink, and the same game language</li>
+        <li>the same DLCs turned on</li>
+        <li>the same mods, in the same version and the same order</li>
+      </ul>
+      <p>Change what the window lists, restart the game and join again. If a mod has a different version, let Steam finish its updates on both computers first.</p>
+    </article>
+    <article>
+      <h3>A button works only for the one who clicks</h3>
+      <p>ColonyLink does not know that button, so the others did not get the change. The game tells you with the words "ran only on your computer". Stop using the button. If it changed the colony, let the guests leave and join again, so that everybody has the host's colony.</p>
+    </article>
+    <article>
+      <h3>The game repairs itself or loads again</h3>
+      <p>One player's colony was different, and ColonyLink corrected it. If it happens once, just play on. If it keeps happening, a mod is the usual cause. Check that everybody has the same mods, versions and mod settings. Then turn off the mod you added last, on a copy of your save, and see if it stops.</p>
+    </article>
+    <article>
+      <h3>Everybody gets red errors</h3>
+      <p>This often comes from RimWorld or from a mod, and not from playing together. Look at the light. If it is green, you can play on, but save under a new name. Then try the same thing alone. If the error is there too, it belongs to the mod or the game.</p>
+    </article>
+  </div>
+  <p><strong>Asking for help:</strong> "Make error report..." in the ColonyLink window packs what is needed into one file on your computer. It can contain player names, Steam IDs and a copy of your colony, so give it only to the host or to Runge directly. Never post it in public.</p>
+</section>
+
+<section id="avoid" aria-labelledby="h-avoid">
+  <h2 id="h-avoid">What not to do</h2>
+  <ul>
+    <li><strong>Do not add several new mods at once.</strong> If something breaks, you cannot tell which one did it.</li>
+    <li><strong>Do not remove a mod in the middle of a colony.</strong> The save may need it. Finish the colony first, or test on a copy.</li>
+    <li><strong>Do not change mod settings while you play together.</strong> Agree on them before you start, and set them the same for everybody.</li>
+    <li><strong>Do not use developer buttons from mods.</strong> They may work only for the one who clicks.</li>
+    <li><strong>Do not try new mods on your real colony.</strong> Use a copy.</li>
+  </ul>
+</section>
+
+<section id="new" aria-labelledby="h-new">
+  <h2 id="h-new">Try a new mod</h2>
+  <ol>
+    <li>Save your colony under a new name. Use only that copy for the test.</li>
+    <li>Add one mod. Everybody adds the same one, in the same place in the list, and restarts the game.</li>
+    <li>Host the copy and let everybody join.</li>
+    <li>Play for 15 to 20 minutes. Everybody uses the mod's buttons and windows, not only the host.</li>
+    <li>Save, and load the save again together.</li>
+    <li>Let one player leave and join again.</li>
+    <li>Look at the light in the ColonyLink window. If it stayed green and nobody saw "ran only on your computer", use the mod in your real colony. Keep the old save for a while.</li>
+  </ol>
+  <p>If something went wrong, go back to the old save, turn the mod off for everybody, and write down what you did just before.</p>
+</section>
+
+<section id="report" aria-labelledby="h-report">
+  <h2 id="h-report">Report a problem or ask for a mod</h2>
+  <ul>
+    <li><a href="{{repo}}/issues/new?template=problem.yml" rel="noopener noreferrer">Report a problem with a mod</a></li>
+    <li><a href="{{repo}}/issues/new?template=request.yml" rel="noopener noreferrer">Ask for a mod or correct the list</a></li>
+    <li><a href="{{repo}}/issues" rel="noopener noreferrer">See what others have written</a></li>
+  </ul>
+  <p>You can read everything without an account. To write, you need a free GitHub account. What you write is public, and so is your GitHub name.</p>
+  <p><strong>Keep private things out.</strong> Do not attach logs, saves or desync reports, and leave out names of players, Steam IDs and email addresses. If a file is needed, send it to the host or to Runge directly.</p>
+  <p>A report does not change a result by itself. We test the mod first.</p>
+</section>
+</main>
+<footer>
+  <p>This is a fan project. It is not made or approved by Ludeon Studios or by the authors of the mods. The page has no login, no cookies and no tracking.</p>
+</footer>
+</div>
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var mods = [].slice.call(document.querySelectorAll('.mod'));
+  var buttons = [].slice.call(document.querySelectorAll('.filters button'));
+  var search = document.getElementById('search'), grade = 'all';
+  function show() {
+    var words = search.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+    mods.forEach(function (m) {
+      var text = m.textContent.toLowerCase();
+      var yes = (grade === 'all' || m.dataset.grade === grade) && words.every(function (w) { return text.indexOf(w) >= 0; });
+      m.hidden = !yes;
+      if (yes) n++;
+    });
+    document.getElementById('list').hidden = n === 0;
+    document.getElementById('none').hidden = n > 0;
+    document.getElementById('shown').textContent = 'Showing ' + n + ' of ' + mods.length + ' mods';
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      grade = b.dataset.grade;
+      buttons.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      show();
+    });
+  });
+  search.addEventListener('input', show);
+  show();
+})();
+</script>
+</body>
+</html>
