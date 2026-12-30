@@ -7,6 +7,8 @@
     The links to Steam are in steam-links.json. With -Workshop, mods without a link are looked up in that folder of
     installed Workshop mods by their package id, and Steam is asked for their titles. Compare those that differ.
     A mod without a link gets a line that says so.
+    The versions of the mods are in mod-versions.json. With -Workshop they are read from the installed mods, but only when their
+    files are the tested ones. A mod without a version number gets the date of its update on Steam. Otherwise it is unknown.
 
 .EXAMPLE
     ./tool/make-page.ps1 -List path/to/TestedMods.xml
@@ -19,6 +21,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
 $linkFile = Join-Path $PSScriptRoot 'steam-links.json'
+$versionFile = Join-Path $PSScriptRoot 'mod-versions.json'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $repo = 'https://github.com/Rungedk1243/colonylink-mods'
 
@@ -49,7 +52,7 @@ $mods = foreach ($e in $root.SelectNodes('mod')) {
     $limit = $e.SelectSingleNode('limit')
     $broken = $e.SelectSingleNode('broken')
     [pscustomobject]@{
-        Id = $e.GetAttribute('id'); Name = $e.GetAttribute('name'); Tried = $tried; Open = $open
+        Id = $e.GetAttribute('id'); Files = $e.GetAttribute('files'); Name = $e.GetAttribute('name'); Tried = $tried; Open = $open
         Avoid = if ($broken) { $broken.InnerText.Trim() } elseif ($limit) { $limit.InnerText.Trim() } else { '' }
         Day = $runs | ForEach-Object { [datetime]::ParseExact($_.GetAttribute('date'), 'yyyy-MM-dd', $culture) } | Sort-Object | Select-Object -Last 1
         Builds = @($runs | ForEach-Object { [version]$_.GetAttribute('build') })
@@ -61,16 +64,71 @@ $mods = foreach ($e in $root.SelectNodes('mod')) {
 $mods = @($mods | Sort-Object Name)
 if (!$mods) { throw 'The list is empty.' }
 
-$links = @{}
-if (Test-Path -LiteralPath $linkFile) { $links = Get-Content -Raw -LiteralPath $linkFile | ConvertFrom-Json -AsHashtable }
+function Read-Table([string]$path) {
+    if (Test-Path -LiteralPath $path) { Get-Content -Raw -LiteralPath $path | ConvertFrom-Json -AsHashtable } else { @{} }
+}
+function Write-Table([string]$path, [hashtable]$table, [string[]]$fields) {
+    $sorted = [ordered]@{}
+    foreach ($id in $table.Keys | Sort-Object) {
+        $sorted[$id] = [ordered]@{}
+        foreach ($f in $fields | Where-Object { $table[$id].ContainsKey($_) }) { $sorted[$id][$f] = $table[$id][$f] }
+    }
+    [IO.File]::WriteAllText($path, (($sorted | ConvertTo-Json) -replace "`r`n", "`n") + "`n", $utf8)
+}
+
+# The folders that the game loads a mod from, without looking at which other mods are on: every version from 1.7,
+# and the newest one before that when the mod has none for 1.7 itself.
+function Select-Version([string[]]$names) {
+    $all = @($names | Where-Object { $_ -match '^\d+(\.\d+)+$' } | ForEach-Object { $v = [version]$_; [pscustomobject]@{ Name = $_; Version = [version]::new($v.Major, $v.Minor) } })
+    $floor = [version]'1.7'
+    $all | Where-Object Version -ge $floor | ForEach-Object Name
+    if ($floor -notin $all.Version) { $all | Where-Object Version -lt $floor | Sort-Object Version | Select-Object -Last 1 | ForEach-Object Name }
+}
+function Get-LoadFolder([string]$root) {
+    $file = [IO.Directory]::GetFiles($root) | Where-Object { (Split-Path -Leaf $_) -eq 'LoadFolders.xml' } | Select-Object -First 1
+    if ($file) {
+        $defined = [ordered]@{}
+        foreach ($e in (Read-Xml $file).DocumentElement.SelectNodes('*')) {
+            $defined[($e.Name.ToLowerInvariant() -replace '^v')] = @($e.SelectNodes('*') | ForEach-Object { $_.InnerText.Trim('/', '\') })
+        }
+        if ($defined.Count) { return @(Select-Version $defined.Keys | ForEach-Object { $defined[$_] }) + @($defined['default'] | Where-Object { $null -ne $_ }) }
+    }
+    @(Select-Version ([IO.Directory]::GetDirectories($root) | Split-Path -Leaf)) + 'Common', ''
+}
+# One value for the files of a mod that can change the game. It is worked out as in the game, and TestedMods.xml has it for the tested files.
+function Get-FilesValue([string]$root) {
+    $files = [Collections.Generic.SortedDictionary[string, string]]::new([StringComparer]::Ordinal)
+    foreach ($folder in Get-LoadFolder $root) {
+        foreach ($part in @{ Assemblies = '.dll'; Defs = '.xml'; Patches = '.xml' }.GetEnumerator()) {
+            $path = [IO.Path]::Combine($root, $folder, $part.Key)
+            if (![IO.Directory]::Exists($path)) { continue }
+            foreach ($f in [IO.Directory]::GetFiles($path, '*', 'AllDirectories')) {
+                if ([IO.Path]::GetExtension($f) -eq $part.Value) { $files[[IO.Path]::GetRelativePath($root, $f).Replace('\', '/').ToLowerInvariant()] = $f }
+            }
+        }
+    }
+    $all = [Security.Cryptography.IncrementalHash]::CreateHash('SHA256')
+    foreach ($f in $files.GetEnumerator()) {
+        $all.AppendData([Text.Encoding]::UTF8.GetBytes($f.Key + "`n"))
+        $all.AppendData([Security.Cryptography.SHA256]::HashData([IO.File]::ReadAllBytes($f.Value)))
+    }
+    [Convert]::ToHexString($all.GetHashAndReset()).ToLowerInvariant()
+}
+
+$links = Read-Table $linkFile
+$versions = Read-Table $versionFile
 $missing = @($mods | Where-Object { !$links.ContainsKey($_.Id) })
-if ($Workshop -and $missing) {
-    $found = @{}
+# A version belongs to the files that were tested. When the list has other files, it is looked up again.
+$old = @($mods | Where-Object { $_.Files -and (!$versions.ContainsKey($_.Id) -or $versions[$_.Id].files -ne $_.Files) })
+if ($Workshop -and ($missing -or $old)) {
+    $folders = @{}
     foreach ($about in Get-ChildItem -Path (Join-Path $Workshop '*/About/About.xml')) {
         # A few mods have files that cannot be read. If one of ours is among them, it ends without a link, and the end says so.
         try { $id = (Read-Xml $about.FullName).DocumentElement.SelectSingleNode('*[translate(name(), "PCKAGEID", "pckageid") = "packageid"]').InnerText.Trim().ToLowerInvariant() } catch { continue }
-        if ($id -in $missing.Id -and $about.Directory.Parent.Name -match '^\d+$') { $found[$about.Directory.Parent.Name] = $id }
+        if ($id -in $mods.Id -and $about.Directory.Parent.Name -match '^\d+$') { $folders[$about.Directory.Parent.Name] = $id }
     }
+    $found = @{}
+    foreach ($number in $folders.Keys) { if ($folders[$number] -in $missing.Id) { $found[$number] = $folders[$number] } }
     if ($found.Count) {
         $ask = @{ itemcount = $found.Count }
         $n = 0
@@ -85,9 +143,27 @@ if ($Workshop -and $missing) {
             "New link: $name$(if ($item.title.Trim() -cne $name) { " (please compare: on Steam it is called $($item.title.Trim()))" })"
         }
     }
-    $sorted = [ordered]@{}
-    foreach ($id in $links.Keys | Sort-Object) { $sorted[$id] = [ordered]@{ id = $links[$id].id; title = $links[$id].title } }
-    [IO.File]::WriteAllText($linkFile, (($sorted | ConvertTo-Json) -replace "`r`n", "`n") + "`n", $utf8)
+    Write-Table $linkFile $links 'id', 'title'
+
+    # Steam's own file on this computer says when the installed update came out.
+    $steamFile = Join-Path (Split-Path -Parent (Split-Path -Parent ($Workshop.TrimEnd('/', '\')))) 'appworkshop_294100.acf'
+    $steam = if (Test-Path -LiteralPath $steamFile) { Get-Content -Raw -LiteralPath $steamFile } else { '' }
+    foreach ($m in $old) {
+        $versions.Remove($m.Id)
+        if (!$links.ContainsKey($m.Id)) { continue }
+        $number = $links[$m.Id].id
+        $folder = Join-Path $Workshop $number
+        if (!(Test-Path -LiteralPath $folder)) { Write-Warning "$($m.Name) is not installed, so its version is unknown."; continue }
+        $updated = if ($steam -match "`"$number`"\s*\{[^{}]*?`"timeupdated`"\s*`"(\d+)`"") { [DateTimeOffset]::FromUnixTimeSeconds([long]$Matches[1]).UtcDateTime.Date }
+        $when = if ($updated) { " Steam has an update from $($updated.ToString('d MMM yyyy', $culture))." }
+        if ((Get-FilesValue $folder) -ne $m.Files) { Write-Warning "$($m.Name) has other files than the tested ones, so the tested version is unknown.$when"; continue }
+        # The same files, but Steam sent something after the test: the number and the date may be newer than the test.
+        if (!$updated -or $updated -gt $m.Day) { Write-Warning "$($m.Name) has the tested files, but it is not certain which version was tested.$when"; continue }
+        $own = (Read-Xml (Join-Path $folder 'About/About.xml')).DocumentElement.SelectSingleNode('modVersion')
+        $versions[$m.Id] = @{ files = $m.Files }
+        if ($own -and $own.InnerText.Trim()) { $versions[$m.Id].version = $own.InnerText.Trim() } else { $versions[$m.Id].updated = $updated.ToString('yyyy-MM-dd') }
+    }
+    Write-Table $versionFile $versions 'files', 'version', 'updated'
 }
 
 $rows = foreach ($m in $mods) {
@@ -99,7 +175,12 @@ $rows = foreach ($m in $mods) {
     if ($link) { '        <h3><a href="https://steamcommunity.com/sharedfiles/filedetails/?id={0}" target="_blank" rel="noopener noreferrer">{1}</a></h3>' -f $link.id, $name } else { "        <h3>$name</h3>" }
     if (!$link) { '        <p class="small">We have no Steam page for this mod.</p>' } elseif ($link.title -cne $m.Name) { '        <p class="small">On Steam: {0}</p>' -f (Format-Text $link.title) }
     '        <p><span class="grade {0}">{1}</span></p>' -f $m.Grade, $grades[$m.Grade]
-    if ($m.Day) { '        <p class="small">Tested {0}</p>' -f (Format-Day $m.Day) }
+    if ($m.Day) {
+        $v = if ($versions.ContainsKey($m.Id) -and $versions[$m.Id].files -eq $m.Files) { $versions[$m.Id] } else { @{} }
+        $own = if ($v.version) { "Mod $($v.version)" } elseif ($v.updated) { 'Mod updated ' + [datetime]::ParseExact($v.updated, 'yyyy-MM-dd', $culture).ToString('d MMM yyyy', $culture) } else { 'Mod version unknown' }
+        '        <p class="tags"><span>RimWorld {0}</span> <span>ColonyLink {1}</span> <span>{2}</span></p>' -f (Format-Text $root.GetAttribute('game')), ($m.Builds | Sort-Object | Select-Object -Last 1), (Format-Text $own)
+        '        <p class="small">Tested {0}</p>' -f (Format-Day $m.Day)
+    }
     $steam = if ($link) { "https://steamcommunity.com/sharedfiles/filedetails/?id=$($link.id)" } else { '' }
     $report = "$repo/issues/new?template=problem.yml&title=$([uri]::EscapeDataString("Problem: $($m.Name)"))&mod=$([uri]::EscapeDataString($m.Name))&steam=$([uri]::EscapeDataString($steam))"
     '        <p class="small"><a href="{0}" target="_blank" rel="noopener noreferrer" aria-label="Report a problem with {1}">Report a problem</a></p>' -f (Format-Text $report), $name
@@ -128,4 +209,6 @@ if ($page -match '\{\{\w+\}\}') { throw "Nothing was filled in for $($Matches[0]
 
 "index.html: $($mods.Count) mods for ColonyLink $($values.version), $(@($mods | Where-Object { $links.ContainsKey($_.Id) }).Count) with a link to Steam."
 $mods | Group-Object Grade | ForEach-Object { "  $($grades[$_.Name]): $($_.Count)" }
+$known = @($mods | Where-Object { $versions.ContainsKey($_.Id) -and $versions[$_.Id].files -eq $_.Files })
+"  Mod versions: $(@($known | Where-Object { $versions[$_.Id].version }).Count) with a number, $(@($known | Where-Object { $versions[$_.Id].updated }).Count) with a date, $($mods.Count - $known.Count) unknown"
 $mods | Where-Object { !$links.ContainsKey($_.Id) } | ForEach-Object { Write-Warning "$($_.Name) ($($_.Id)) has no link to Steam." }

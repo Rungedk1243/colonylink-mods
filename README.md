@@ -12,10 +12,11 @@ It shows which RimWorld mods have been tested in a shared game with ColonyLink, 
 ./tool/make-page.ps1 -List path/to/TestedMods.xml
 ```
 
-If there are new mods, add `-Workshop` with the folder of your installed Workshop mods. The script then finds their numbers and asks Steam for their titles. Compare those that differ.
+After a test, add `-Workshop` with the folder of the installed Workshop mods. The script then finds the Steam numbers of new mods and asks Steam for their titles (compare those that differ). It also reads the version of each mod, but only when the installed files are the tested ones. It names the mods that have been updated since the test. Do this soon after the test, before Steam updates more of them.
 
 - `tool/template.html` has the text and the look of the page.
 - `tool/steam-links.json` has the Steam number of each mod.
+- `tool/mod-versions.json` has the tested version of each mod, or the date of its update on Steam.
 
 ## Problems and wishes
 

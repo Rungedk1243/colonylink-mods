@@ -57,6 +57,8 @@ main li + li { margin-top: .35rem; }
 .mod p { margin: .35rem 0 0; }
 .mod h3 { overflow-wrap: anywhere; }
 .small { font-size: .9rem; color: var(--soft); }
+.tags { display: flex; flex-wrap: wrap; gap: .3rem .4rem; }
+.tags span { padding: 0 .45rem; border: 1px solid var(--soft); border-radius: 4px; font-size: .85rem; overflow-wrap: anywhere; }
 .grade { display: inline-block; padding: .1rem .55rem; border-radius: 4px; font-size: .9rem; font-weight: 600; }
 .works { color: var(--works); background: var(--works-bg); }
 .limits { color: var(--limits); background: var(--limits-bg); }
@@ -105,7 +107,8 @@ footer { margin-top: 3.25rem; padding-top: 1rem; border-top: 1px solid var(--lin
 <main>
 <section id="mods" aria-labelledby="h-mods">
   <h2 id="h-mods">The mods</h2>
-  <p>Each name links to the mod's page on Steam. Links to Steam and GitHub open in a new tab. A result is for the version we tested on that date. If the mod has been updated since, treat it as not tested.</p>
+  <p>Each name links to the mod's page on Steam. Links to Steam and GitHub open in a new tab.</p>
+  <p>The tags show the versions we tested: RimWorld, ColonyLink and the mod itself. A result is only for these versions, so treat any other version as not tested. Many mods have no version number. There you see the date of the Steam update we tested.</p>
   <div class="tools">
     <label>Search
       <input id="search" type="search" autocomplete="off" spellcheck="false">
