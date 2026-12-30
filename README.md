@@ -1,5 +1,9 @@
 # RimWorld mods tested with ColonyLink
 
+<!-- now -->
+**RimWorld** 1.7.5041 | **ColonyLink** 0.5.1 | **Last checked for updates** 30 December 2026
+<!-- /now -->
+
 The page: https://rungedk1243.github.io/colonylink-mods/
 
 It shows which RimWorld mods have been tested in a shared game with ColonyLink, what to avoid, and how to try a new mod. The results come from automatic tests on one computer, not from people who played.
@@ -14,9 +18,12 @@ It shows which RimWorld mods have been tested in a shared game with ColonyLink, 
 
 After a test, add `-Workshop` with the folder of the installed Workshop mods. The script then finds the Steam numbers of new mods and asks Steam for their titles (compare those that differ). It also reads the version of each mod, but only when the installed files are the tested ones. It names the mods that have been updated since the test. Do this soon after the test, before Steam updates more of them.
 
+With `-Workshop`, the script also asks Steam for updates and fills in the bar at the top: the version of RimWorld that everybody gets now, the newest ColonyLink on the list, and the day of the check. A mod with an update after its test says so on the page. Run it again after an update of the game, also when there is no new list.
+
 - `tool/template.html` has the text and the look of the page.
 - `tool/steam-links.json` has the Steam number of each mod.
 - `tool/mod-versions.json` has the tested version of each mod, or the date of its update on Steam.
+- `tool/checked.json` has the last check for updates.
 
 ## Problems and wishes
 

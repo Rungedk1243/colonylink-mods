@@ -9,6 +9,8 @@
     A mod without a link gets a line that says so.
     The versions of the mods are in mod-versions.json. With -Workshop they are read from the installed mods, but only when their
     files are the tested ones. A mod without a version number gets the date of its update on Steam. Otherwise it is unknown.
+    The bar at the top shows what checked.json says. With -Workshop, Steam is asked again: is the installed game the one that
+    everybody gets now, and which mods have been updated since their test? The date changes only when both got an answer.
 
 .EXAMPLE
     ./tool/make-page.ps1 -List path/to/TestedMods.xml
@@ -22,6 +24,7 @@ $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
 $linkFile = Join-Path $PSScriptRoot 'steam-links.json'
 $versionFile = Join-Path $PSScriptRoot 'mod-versions.json'
+$checkFile = Join-Path $PSScriptRoot 'checked.json'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $repo = 'https://github.com/Rungedk1243/colonylink-mods'
 
@@ -166,6 +169,42 @@ if ($Workshop -and ($missing -or $old)) {
     Write-Table $versionFile $versions 'files', 'version', 'updated'
 }
 
+$checked = Read-Table $checkFile
+if ($Workshop) {
+    try {
+        $apps = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent ($Workshop.TrimEnd('/', '\'))))
+        $game = if ((Get-Content -Raw -LiteralPath (Join-Path $apps 'common/RimWorld/Version.txt')) -match '^\s*(\d+\.\d+\.\d+)') { $Matches[1] } else { throw 'The version of the installed game cannot be read.' }
+        $installed = if ((Get-Content -Raw -LiteralPath (Join-Path $apps 'appmanifest_294100.acf')) -match '"buildid"\s*"(\d+)"') { $Matches[1] }
+        # Steam itself does not tell this without a login. This public service passes on what Steam says.
+        $current = (Invoke-RestMethod 'https://api.steamcmd.net/v1/info/294100' -TimeoutSec 60).data.'294100'.depots.branches.public.buildid
+        if (!$installed -or $installed -ne $current) { throw 'The installed game is not the one that everybody gets now. Update it first.' }
+
+        $linked = @($mods | Where-Object { $links.ContainsKey($_.Id) })
+        $ask = @{ itemcount = $linked.Count }
+        for ($n = 0; $n -lt $linked.Count; $n++) { $ask["publishedfileids[$n]"] = $links[$linked[$n].Id].id }
+        $answer = Invoke-RestMethod 'https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/' -Method Post -Body $ask -TimeoutSec 60
+        $newer = @{}
+        foreach ($m in $linked) {
+            $item = $answer.response.publishedfiledetails | Where-Object publishedfileid -eq $links[$m.Id].id
+            if (!$item -or $item.result -ne 1 -or !$item.time_updated) { throw "Steam says nothing about $($m.Name)." }
+            $day = [DateTimeOffset]::FromUnixTimeSeconds($item.time_updated).UtcDateTime.Date
+            if ($m.Day -and $day -gt $m.Day) { $newer[$m.Id] = $day.ToString('yyyy-MM-dd') }
+        }
+        $checked = @{ game = $game; date = (Get-Date).ToString('yyyy-MM-dd'); updated = $newer }
+        $sorted = [ordered]@{}
+        foreach ($id in $newer.Keys | Sort-Object) { $sorted[$id] = $newer[$id] }
+        [IO.File]::WriteAllText($checkFile, (([ordered]@{ game = $game; date = $checked.date; updated = $sorted } | ConvertTo-Json) -replace "`r`n", "`n") + "`n", $utf8)
+    } catch { Write-Warning "Not checked for updates, so the page keeps the old date. $($_.Exception.Message)" }
+}
+if (!$checked.game -or !$checked.date) { throw 'Nobody has checked for updates yet. Run the script with -Workshop.' }
+# A mod that has been tested again after its update is no longer behind.
+$behind = @{}
+foreach ($m in $mods) {
+    if (!$checked.updated.ContainsKey($m.Id)) { continue }
+    $day = [datetime]::ParseExact($checked.updated[$m.Id], 'yyyy-MM-dd', $culture)
+    if ($m.Day -and $day -gt $m.Day) { $behind[$m.Id] = $day }
+}
+
 $rows = foreach ($m in $mods) {
     $link = $links[$m.Id]
     if ($link -and $link.id -notmatch '^\d+$') { throw "$($m.Id): the Steam number is not a number." }
@@ -180,6 +219,7 @@ $rows = foreach ($m in $mods) {
         $own = if ($v.version) { "Mod $($v.version)" } elseif ($v.updated) { 'Mod updated ' + [datetime]::ParseExact($v.updated, 'yyyy-MM-dd', $culture).ToString('d MMM yyyy', $culture) } else { 'Mod version unknown' }
         '        <p class="tags"><span>RimWorld {0}</span> <span>ColonyLink {1}</span> <span>{2}</span></p>' -f (Format-Text $root.GetAttribute('game')), ($m.Builds | Sort-Object | Select-Object -Last 1), (Format-Text $own)
         '        <p class="small">Tested {0}</p>' -f (Format-Day $m.Day)
+        if ($behind.ContainsKey($m.Id)) { '        <p class="small">Updated on Steam {0}, after our test</p>' -f (Format-Day $behind[$m.Id]) }
     }
     $steam = if ($link) { "https://steamcommunity.com/sharedfiles/filedetails/?id=$($link.id)" } else { '' }
     $report = "$repo/issues/new?template=problem.yml&title=$([uri]::EscapeDataString("Problem: $($m.Name)"))&mod=$([uri]::EscapeDataString($m.Name))&steam=$([uri]::EscapeDataString($steam))"
@@ -199,7 +239,9 @@ foreach ($g in $grades.Keys) {
 }
 $page = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'template.html')).Replace("`r`n", "`n")
 $values = @{
-    version = "$($mods.Builds | Sort-Object | Select-Object -Last 1)"; game = Format-Text $root.GetAttribute('game')
+    current = Format-Text $checked.game; checked = Format-Day ([datetime]::ParseExact($checked.date, 'yyyy-MM-dd', $culture))
+    news = if ($behind.Count -eq 1) { '1 mod has been updated on Steam since our test.' } elseif ($behind.Count) { "$($behind.Count) mods have been updated on Steam since our tests." } else { 'No mod has been updated on Steam since our tests.' }
+    version = "$($mods.Builds | Sort-Object | Select-Object -Last 1)"
     date = Format-Day ($mods.Day | Sort-Object | Select-Object -Last 1); total = "$($mods.Count)"
     repo = $repo; filters = $filters -join "`n"; mods = $rows -join "`n"
 }
@@ -207,8 +249,16 @@ foreach ($key in $values.Keys) { $page = $page.Replace("{{$key}}", $values[$key]
 if ($page -match '\{\{\w+\}\}') { throw "Nothing was filled in for $($Matches[0])." }
 [IO.File]::WriteAllText((Join-Path (Split-Path -Parent $PSScriptRoot) 'index.html'), $page, $utf8)
 
+# The same line at the top of the repo.
+$readme = Join-Path (Split-Path -Parent $PSScriptRoot) 'README.md'
+$text = [IO.File]::ReadAllText($readme).Replace("`r`n", "`n")
+$line = "**RimWorld** $($values.current) | **ColonyLink** $($values.version) | **Last checked for updates** $($values.checked)"
+if ($text -notmatch '(?s)<!-- now -->.*<!-- /now -->') { throw 'README.md has no place for the versions.' }
+[IO.File]::WriteAllText($readme, ($text -replace '(?s)<!-- now -->.*<!-- /now -->', "<!-- now -->`n$line`n<!-- /now -->"), $utf8)
+
 "index.html: $($mods.Count) mods for ColonyLink $($values.version), $(@($mods | Where-Object { $links.ContainsKey($_.Id) }).Count) with a link to Steam."
 $mods | Group-Object Grade | ForEach-Object { "  $($grades[$_.Name]): $($_.Count)" }
+"  Checked for updates $($values.checked), RimWorld $($values.current). $($values.news)"
 $known = @($mods | Where-Object { $versions.ContainsKey($_.Id) -and $versions[$_.Id].files -eq $_.Files })
 "  Mod versions: $(@($known | Where-Object { $versions[$_.Id].version }).Count) with a number, $(@($known | Where-Object { $versions[$_.Id].updated }).Count) with a date, $($mods.Count - $known.Count) unknown"
 $mods | Where-Object { !$links.ContainsKey($_.Id) } | ForEach-Object { Write-Warning "$($_.Name) ($($_.Id)) has no link to Steam." }
