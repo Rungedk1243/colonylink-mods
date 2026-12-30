@@ -1,0 +1,499 @@
+{
+  "game": "1.7",
+  "colonylink": "0.4.0",
+  "mods": [
+    {
+      "id": "brrainz.achtung",
+      "name": "Achtung!",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "24258687d001c6beac7346341a336c8931156e05f8a2ba9a8eec3c817c1e2f62",
+      "tried": [],
+      "open": [
+        "its special move orders",
+        "forced work",
+        "its settings"
+      ],
+      "version": "4.1.15",
+      "updated": "2026-11-22"
+    },
+    {
+      "id": "linnun.autocastspecialistcommands",
+      "name": "Auto-Cast Specialist Commands",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "3d148f84722c213dcf50d5f23bdca8b318bb88d7c26242b8d63af461d9c681dc",
+      "tried": [],
+      "open": [
+        "its switches on specialists",
+        "its settings"
+      ],
+      "updated": "2026-10-12"
+    },
+    {
+      "id": "ferny.vengeance",
+      "name": "Back For Vengeance",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "286094c4139d6f53df6880d58def485fe8f060e5815b6667e09829f986cf25fc",
+      "tried": [],
+      "open": [
+        "a raider that comes back"
+      ],
+      "updated": "2026-12-06"
+    },
+    {
+      "id": "falconne.bwm",
+      "name": "Better Workbench Management",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "d6643f779c759a18b06531e2e7c8243377a3703a823aa8c845b411a4d93942d9",
+      "tried": [
+        "restricting a bench",
+        "opening a bill"
+      ],
+      "open": [
+        "counting rules of a bill",
+        "linked bills",
+        "renaming a bill"
+      ],
+      "version": "1.6.1.3",
+      "updated": "2025-08-06"
+    },
+    {
+      "id": "vel1de.breakingnews",
+      "name": "Breaking News",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "c3a54ceb089c05ea9857dfaac1fa691598c7577ae20f369d31ed61f17ce2859b",
+      "tried": [
+        "its announcement at the start"
+      ],
+      "open": [
+        "its events",
+        "its buttons",
+        "its settings"
+      ],
+      "updated": "2026-10-26"
+    },
+    {
+      "id": "mjcg.buildoutline",
+      "name": "Build Outline",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "1c9af6227baf627f197436ecceafa9944dfbcda912c0842ae4462aa9c9653c5f",
+      "tried": [],
+      "open": [
+        "its outline while building",
+        "its settings"
+      ],
+      "version": "1.1.0",
+      "updated": "2026-10-21"
+    },
+    {
+      "id": "leo.butcheryscales",
+      "name": "Butchery Work Scales With Body Size",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "7cd40a24d2133dacdd81a9c3840f3ae2c1ca69009cc6436912c5f23cea1daf65",
+      "tried": [],
+      "open": [
+        "butchering animals of different sizes"
+      ],
+      "updated": "2026-12-25"
+    },
+    {
+      "id": "void.charactereditor",
+      "name": "Character Editor",
+      "grade": "limits",
+      "tested": "2026-12-27",
+      "files": "7329ac9940787093bcfc7b40934e0bb6f3fb7d2a349482972de1b0a8524ae1ed",
+      "avoid": "Do not open its window during a shared game.",
+      "tried": [
+        "joining with different saved edits"
+      ],
+      "open": [
+        "editing a colonist in a shared game"
+      ],
+      "version": "1.7.1",
+      "updated": "2026-10-20"
+    },
+    {
+      "id": "alendio.daycounter",
+      "name": "Day Counter",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "53bb062c121ae0fd9fc48580eee376e0364e54b0505381fda2c2419f991aa34d",
+      "tried": [],
+      "open": [
+        "its text on the screen",
+        "its settings"
+      ],
+      "version": "4.2",
+      "updated": "2026-11-22"
+    },
+    {
+      "id": "telardo.dragselect",
+      "name": "DragSelect",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "b1514db3cd09e1c0370869dd1e6c81382bbc7c78b05822a4a1a03ece1bb11ec3",
+      "tried": [],
+      "open": [
+        "dragging in trade and caravan windows",
+        "dragging in the work tab"
+      ],
+      "version": "1.7.0.2",
+      "updated": "2026-11-28"
+    },
+    {
+      "id": "dubwise.dubsbreakmod",
+      "name": "Dubs Break Mod",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "f57285f8992608ec74024bce7912c7f1826ca86ecddbb80f9115a1120b67cc5c",
+      "tried": [
+        "starting with different settings"
+      ],
+      "open": [
+        "mental breaks with other limits"
+      ],
+      "version": "1.0.2152",
+      "updated": "2026-10-13"
+    },
+    {
+      "id": "dubwise.dubsmintminimap",
+      "name": "Dubs Mint Minimap",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "1fa14a8adf2d72d93e5e3c8fb4f91615905245a369a4f794093b09f468b4fff9",
+      "tried": [],
+      "open": [
+        "clicking on the minimap",
+        "its settings"
+      ],
+      "version": "1.3.821",
+      "updated": "2026-10-13"
+    },
+    {
+      "id": "lucius.familytree",
+      "name": "Family Tree",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "aab3e83e0d476555611f92cde626501bf14b559620ecfcf148a132717e043d2b",
+      "tried": [],
+      "open": [
+        "its window"
+      ],
+      "updated": "2026-11-16"
+    },
+    {
+      "id": "orion.hospitality",
+      "name": "Hospitality",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "3cb94f1d7d7ca83a4d609c326591be69312aa12825625868b1d7b684e9e74155",
+      "tried": [
+        "visitors",
+        "how a guest is treated",
+        "defaults for guests",
+        "beds for guests"
+      ],
+      "open": [
+        "buying and selling with guests",
+        "areas for guests",
+        "its settings"
+      ],
+      "version": "1.2.0",
+      "updated": "2026-11-20"
+    },
+    {
+      "id": "linnun.keepconverting",
+      "name": "Keep Converting",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "0b87b2137c489e3a8b4f6231c02cd4a53d36669792cbeb18e41fc9580fe7fc7a",
+      "tried": [
+        "starting, choosing whom, and stopping"
+      ],
+      "open": [
+        "its settings"
+      ],
+      "updated": "2026-10-27"
+    },
+    {
+      "id": "andromeda.milkyway",
+      "name": "Milky Way",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "2247155179514c6c3ed9134373e768d03d3f298f2321817fd8a7cbaa62004acf",
+      "tried": [],
+      "open": [
+        "anything by itself: other mods use it"
+      ],
+      "updated": "2026-10-22"
+    },
+    {
+      "id": "rabiosus.minesight",
+      "name": "Mine Sight",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "9aa631408653543660927fd6240a8b4b62803ccf866939db0766861eef98c4d0",
+      "tried": [],
+      "open": [
+        "marking a whole vein",
+        "its settings"
+      ],
+      "updated": "2026-10-29"
+    },
+    {
+      "id": "issaczhuang.muzzleflash",
+      "name": "Muzzle Flash",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "d7279f7078ca098265e7ae6354184507338f89d5daac1e351ad15b44afe12d21",
+      "tried": [],
+      "open": [
+        "its flash while two players look at different places"
+      ],
+      "updated": "2026-10-13"
+    },
+    {
+      "id": "andromeda.nicehealthtab",
+      "name": "Nice Health Tab",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "a62d43d5f4787b98afd6e3cf9b519542d44ce982a0ba6c93c8dfde4b31af27cb",
+      "tried": [],
+      "open": [
+        "the buttons in its health tab"
+      ],
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "andromeda.niceinventorytab",
+      "name": "Nice Inventory Tab",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "949bc06c0a59c8ae84d756e0b891535b05f827828b1f2c81c3808b2bc6e1d0f4",
+      "tried": [],
+      "open": [
+        "the buttons in its inventory tab"
+      ],
+      "updated": "2026-12-17"
+    },
+    {
+      "id": "andromeda.niceresearchtab",
+      "name": "Nice Research Tab",
+      "grade": "limits",
+      "tested": "2026-12-27",
+      "files": "fa72a703294467d8e2c733ee7bbcbe1567e943ff83bfbb6c96519ada4871b700",
+      "avoid": "Do not use the developer button \"Finish now\" in its research tab.",
+      "tried": [
+        "choosing, queueing, moving and removing research"
+      ],
+      "open": [
+        "its settings"
+      ],
+      "updated": "2026-11-09"
+    },
+    {
+      "id": "andromeda.pawnquickinfo",
+      "name": "Pawn quick info",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "50e073d6acd95637973a2bd6f3e0c2a8ef8752712f70a6641c32b328092b47ec",
+      "tried": [],
+      "open": [
+        "its display",
+        "its settings"
+      ],
+      "updated": "2026-10-23"
+    },
+    {
+      "id": "dawnsglow.qualcolor",
+      "name": "Quality Colors (Continued)",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "f97642c90afcfb11d32706583ca750ca9e183f86d06a36b52b2765da2ab3ad6e",
+      "tried": [],
+      "open": [
+        "the colours in the trade window",
+        "its settings"
+      ],
+      "updated": "2026-10-16"
+    },
+    {
+      "id": "memegoddess.replacestuff",
+      "name": "Replace Stuff",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "58f1a649c15d7d4469e164ed2807e7a80adc259be2247cdf92ee32b6fe71f505",
+      "tried": [],
+      "open": [
+        "replacing a material",
+        "building over walls and doors",
+        "its settings"
+      ],
+      "updated": "2026-12-20"
+    },
+    {
+      "id": "memegoddess.runandgun",
+      "name": "Run and Gun",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "bd456bff92c403f1c32f2825a1f0e9e21c005b841016fca43515783df3059c8c",
+      "tried": [
+        "the switch of a colonist",
+        "changing weapons",
+        "starting with different settings"
+      ],
+      "open": [
+        "its other settings"
+      ]
+    },
+    {
+      "id": "memegoddess.searchanddestroy",
+      "name": "Search and Destroy",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "b0b5b5e4ea5f6733c45a9537aedd5631626aa7df0fd60d46f05ffbb2151218e0",
+      "tried": [
+        "the switch of a colonist",
+        "undrafting"
+      ],
+      "open": [
+        "the switch for close combat",
+        "its settings"
+      ],
+      "updated": "2026-12-05"
+    },
+    {
+      "id": "ch4acko3.searchandrescue",
+      "name": "Search and Rescue",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "ecd6af85ae669dcdb61e94f3a15a78db7ed4730617cd06deb9018eae3d0e2b05",
+      "tried": [
+        "marking a patient with the button"
+      ],
+      "open": [
+        "the tools that mark many at once",
+        "the rescue point",
+        "its settings"
+      ],
+      "version": "0.1.0-alpha.29",
+      "updated": "2026-12-27"
+    },
+    {
+      "id": "ray1203.simplecamerasetting",
+      "name": "SimpleCameraSetting",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "53a81d38c860ee560f7f338f40478d39128c9030ab258e9974fe13a59429cd29",
+      "tried": [],
+      "open": [
+        "its camera settings"
+      ],
+      "updated": "2026-10-18"
+    },
+    {
+      "id": "memegoddess.smartmedicine",
+      "name": "Smart Medicine",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "ef078e8c37bf119f5f43b478a559aab8df844c1d7288c3bf600b0a92d2dd7589",
+      "tried": [
+        "medicine to carry",
+        "care of a wound",
+        "unlimited surgery",
+        "the tend spot",
+        "starting with different settings"
+      ],
+      "open": [
+        "its other settings"
+      ],
+      "updated": "2026-11-02"
+    },
+    {
+      "id": "dhultgren.smarterconstruction",
+      "name": "Smarter Construction",
+      "grade": "works",
+      "tested": "2026-12-27",
+      "files": "7f156902ca36f8c450f9dcb9e0048ec19a9fe075fd1f7076938689da8c5b26c8",
+      "tried": [
+        "its building order, also after one player looked at the frames"
+      ],
+      "open": [],
+      "updated": "2026-10-13"
+    },
+    {
+      "id": "spray.transfer",
+      "name": "Spray Transfer",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "6c57584649e82597f61209bb5ee270cf51f55f163c93992bb5d9f2ec4cb1e2ed",
+      "tried": [],
+      "open": [
+        "aiming at a new target during a burst"
+      ],
+      "updated": "2026-01-30"
+    },
+    {
+      "id": "divinorium.taintedrenaming",
+      "name": "Tainted Renaming",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "c982b1ad2f898dee9efe1ca76fc00a1077441a76dce94f47e1a0e5ffcd9dfbc8",
+      "tried": [],
+      "open": [
+        "the names in lists"
+      ],
+      "updated": "2026-10-13"
+    },
+    {
+      "id": "timmyliang.tradehelper",
+      "name": "TradeHelper",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "1fd38b4b57cec64a503f8657f0da2f6575bb53658ec5d2420a8b147553c22c1c",
+      "tried": [],
+      "open": [
+        "its wish list",
+        "its buttons in the trade window"
+      ],
+      "updated": "2026-10-17"
+    },
+    {
+      "id": "cruesoe.vanillauiplus",
+      "name": "Vanilla UI+",
+      "grade": "limits",
+      "tested": "2026-12-27",
+      "files": "b5e2a12528f6f1506ce0dc0453066896f73c90de369cb0b763ca9096919ecb7b",
+      "avoid": "New colonists do not get its defaults in a shared game. Snoozed alerts are only yours.",
+      "tried": [
+        "the schedule buttons",
+        "snoozing an alert"
+      ],
+      "open": [
+        "its gear menus",
+        "its other buttons"
+      ]
+    },
+    {
+      "id": "dimonsever000.weaponproficiency",
+      "name": "Weapon Proficiency",
+      "grade": "partly",
+      "tested": "2026-12-27",
+      "files": "31bba19db4b14ebfc0613dc97a07d843ef99d469e291f4b39d8b336b7d5a0fff",
+      "tried": [
+        "starting with different settings"
+      ],
+      "open": [
+        "reaching new levels",
+        "its display"
+      ],
+      "updated": "2026-10-18"
+    }
+  ]
+}

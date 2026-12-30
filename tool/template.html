@@ -40,7 +40,7 @@ p, ul, ol { margin: 0 0 .9rem; }
 .wrap.rest { padding-top: 0; }
 header p, section > p, section > ol, section > ul { max-width: 42rem; }
 a { color: var(--link); text-underline-offset: .15em; }
-a:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .lead { font-size: 1.1rem; }
 .facts { color: var(--soft); }
 nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding: 0; margin: 1.25rem 0 0; }
@@ -55,6 +55,8 @@ main li + li { margin-top: .35rem; }
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; }
 .filters button { font: inherit; padding: .45rem .8rem; color: var(--ink); background: var(--card); border: 1px solid var(--soft); border-radius: 6px; cursor: pointer; }
 .filters button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.versions { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+.versions select { display: block; min-width: 11rem; margin-top: .3rem; padding: .5rem .6rem; font: inherit; font-weight: 400; color: inherit; background: var(--card); border: 1px solid var(--soft); border-radius: 6px; }
 .shown { margin: 0; color: var(--soft); }
 
 .mods { list-style: none; padding: 0; margin: 0; max-width: none !important; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
@@ -123,12 +125,25 @@ footer { margin-top: 3.25rem; padding-top: 1rem; border-top: 1px solid var(--lin
   <h2 id="h-mods">The mods</h2>
   <p>Each name links to the mod's page on Steam. Links to Steam and GitHub open in a new tab.</p>
   <p>The tags show the versions we tested: RimWorld, ColonyLink and the mod itself. A result is only for these versions, so treat any other version as not tested. Many mods have no version number. There you see the date of the Steam update we tested.</p>
+  <p>The list shows the newest versions. If you play an older version, choose it below to see what we found then.</p>
   <div class="tools">
     <label>Search
       <input id="search" type="search" autocomplete="off" spellcheck="false">
     </label>
     <div class="filters" role="group" aria-label="Show by result">
 {{filters}}
+    </div>
+    <div class="versions">
+      <label>RimWorld
+        <select id="game" autocomplete="off">
+{{games}}
+        </select>
+      </label>
+      <label>ColonyLink
+        <select id="colonylink" autocomplete="off">
+{{builds}}
+        </select>
+      </label>
     </div>
     <p class="shown" id="shown" role="status"></p>
   </div>
@@ -227,17 +242,30 @@ footer { margin-top: 3.25rem; padding-top: 1rem; border-top: 1px solid var(--lin
   var mods = [].slice.call(document.querySelectorAll('.mod'));
   var buttons = [].slice.call(document.querySelectorAll('.filters button'));
   var search = document.getElementById('search'), grade = 'all';
+  var game = document.getElementById('game'), link = document.getElementById('colonylink');
+  // Only the ColonyLink versions that we tested with the chosen RimWorld version. The newest of them if the old choice is not there.
+  function versions() {
+    var tested = {};
+    mods.forEach(function (m) { if (m.dataset.game === game.value) tested[m.dataset.colonylink] = true; });
+    var all = [].slice.call(link.options);
+    all.forEach(function (o) { o.hidden = o.disabled = !tested[o.value]; });
+    if (!tested[link.value]) link.value = all.filter(function (o) { return tested[o.value]; })[0].value;
+  }
   function show() {
+    var chosen = mods.filter(function (m) { return m.dataset.game === game.value && m.dataset.colonylink === link.value; });
+    buttons.forEach(function (b) {
+      b.querySelector('span').textContent = chosen.filter(function (m) { return b.dataset.grade === 'all' || m.dataset.grade === b.dataset.grade; }).length;
+    });
     var words = search.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
     mods.forEach(function (m) {
       var text = m.textContent.toLowerCase();
-      var yes = (grade === 'all' || m.dataset.grade === grade) && words.every(function (w) { return text.indexOf(w) >= 0; });
+      var yes = chosen.indexOf(m) >= 0 && (grade === 'all' || m.dataset.grade === grade) && words.every(function (w) { return text.indexOf(w) >= 0; });
       m.hidden = !yes;
       if (yes) n++;
     });
     document.getElementById('list').hidden = n === 0;
     document.getElementById('none').hidden = n > 0;
-    document.getElementById('shown').textContent = 'Showing ' + n + ' of ' + mods.length + ' mods';
+    document.getElementById('shown').textContent = 'Showing ' + n + ' of ' + chosen.length + ' mods for RimWorld ' + game.value + ' and ColonyLink ' + link.value;
   }
   buttons.forEach(function (b) {
     b.addEventListener('click', function () {
@@ -247,6 +275,9 @@ footer { margin-top: 3.25rem; padding-top: 1rem; border-top: 1px solid var(--lin
     });
   });
   search.addEventListener('input', show);
+  game.addEventListener('change', function () { versions(); show(); });
+  link.addEventListener('change', show);
+  versions();
   show();
 })();
 </script>

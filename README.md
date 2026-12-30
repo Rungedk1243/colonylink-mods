@@ -10,19 +10,21 @@ It shows which RimWorld mods have been tested in a shared game with ColonyLink, 
 
 ## Making the page again
 
-`index.html` is made from ColonyLink's list of tested mods. Do not edit it by hand. It needs PowerShell 7:
+`index.html` is made from ColonyLink's lists of tested mods. Do not edit it by hand. It needs PowerShell 7:
 
 ```powershell
-./tool/make-page.ps1 -List path/to/TestedMods.xml
+./tool/make-page.ps1 -List path/to/TestedMods.xml -Workshop path/to/workshop/content/294100
 ```
 
-After a test, add `-Workshop` with the folder of the installed Workshop mods. The script then finds the Steam numbers of new mods and asks Steam for their titles (compare those that differ). It also reads the version of each mod, but only when the installed files are the tested ones. It names the mods that have been updated since the test. Do this soon after the test, before Steam updates more of them.
+- `-List` is the list of a release. Its results are kept in `tool/results`, one file for each version of RimWorld and ColonyLink. The page shows the newest, and the two menus have the older ones. Without `-List` the page is made again from what is kept.
+- `-Workshop` is the folder of the installed Workshop mods. The script finds the Steam numbers of new mods there and asks Steam for their titles (compare those that differ). It also reads the version of each mod, but only when the installed files are the tested ones. Do this soon after the test, before Steam updates more of them.
+- With `-Workshop`, the script also asks Steam for updates and fills in the bar at the top: the version of RimWorld that everybody gets now, the newest ColonyLink with results, and the day of the check. A mod with an update after its test says so on the page. Run it again after an update of the game, also when there is no new list.
 
-With `-Workshop`, the script also asks Steam for updates and fills in the bar at the top: the version of RimWorld that everybody gets now, the newest ColonyLink on the list, and the day of the check. A mod with an update after its test says so on the page. Run it again after an update of the game, also when there is no new list.
+The files:
 
 - `tool/template.html` has the text and the look of the page.
 - `tool/steam-links.json` has the Steam number of each mod.
-- `tool/mod-versions.json` has the tested version of each mod, or the date of its update on Steam.
+- `tool/results` has the results of each version, with the tested version of each mod or the date of its update on Steam.
 - `tool/checked.json` has the last check for updates.
 
 ## Problems and wishes
