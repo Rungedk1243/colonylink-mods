@@ -105,7 +105,7 @@ footer { margin-top: 3.25rem; padding-top: 1rem; border-top: 1px solid var(--lin
 <main>
 <section id="mods" aria-labelledby="h-mods">
   <h2 id="h-mods">The mods</h2>
-  <p>Each name links to the mod's page on Steam. A result is for the version we tested on that date. If the mod has been updated since, treat it as not tested.</p>
+  <p>Each name links to the mod's page on Steam. Links to Steam and GitHub open in a new tab. A result is for the version we tested on that date. If the mod has been updated since, treat it as not tested.</p>
   <div class="tools">
     <label>Search
       <input id="search" type="search" autocomplete="off" spellcheck="false">
@@ -118,7 +118,7 @@ footer { margin-top: 3.25rem; padding-top: 1rem; border-top: 1px solid var(--lin
   <ul class="mods" id="list">
 {{mods}}
   </ul>
-  <p class="none" id="none" hidden>No mod on the list matches. A mod that is not here has not been tested. You can <a href="{{repo}}/issues/new?template=request.yml" rel="noopener noreferrer">ask for it</a>.</p>
+  <p class="none" id="none" hidden>No mod on the list matches. A mod that is not here has not been tested. You can <a href="{{repo}}/issues/new?template=request.yml" target="_blank" rel="noopener noreferrer">ask for it</a>.</p>
 </section>
 
 <section id="results" aria-labelledby="h-results">
@@ -191,9 +191,9 @@ footer { margin-top: 3.25rem; padding-top: 1rem; border-top: 1px solid var(--lin
 <section id="report" aria-labelledby="h-report">
   <h2 id="h-report">Report a problem or ask for a mod</h2>
   <ul>
-    <li><a href="{{repo}}/issues/new?template=problem.yml" rel="noopener noreferrer">Report a problem with a mod</a></li>
-    <li><a href="{{repo}}/issues/new?template=request.yml" rel="noopener noreferrer">Ask for a mod or correct the list</a></li>
-    <li><a href="{{repo}}/issues" rel="noopener noreferrer">See what others have written</a></li>
+    <li><a href="{{repo}}/issues/new?template=problem.yml" target="_blank" rel="noopener noreferrer">Report a problem with a mod</a></li>
+    <li><a href="{{repo}}/issues/new?template=request.yml" target="_blank" rel="noopener noreferrer">Ask for a mod or correct the list</a></li>
+    <li><a href="{{repo}}/issues" target="_blank" rel="noopener noreferrer">See what others have written</a></li>
   </ul>
   <p>You can read everything without an account. To write, you need a free GitHub account. What you write is public, and so is your GitHub name.</p>
   <p><strong>Keep private things out.</strong> Do not attach logs, saves or desync reports, and leave out names of players, Steam IDs and email addresses. If a file is needed, send it to the host or to Runge directly.</p>

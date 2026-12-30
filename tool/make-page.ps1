@@ -96,13 +96,13 @@ $rows = foreach ($m in $mods) {
     $name = Format-Text $m.Name
     '    <li class="mod" data-grade="{0}">' -f $m.Grade
     '      <div>'
-    if ($link) { '        <h3><a href="https://steamcommunity.com/sharedfiles/filedetails/?id={0}" rel="noopener noreferrer">{1}</a></h3>' -f $link.id, $name } else { "        <h3>$name</h3>" }
+    if ($link) { '        <h3><a href="https://steamcommunity.com/sharedfiles/filedetails/?id={0}" target="_blank" rel="noopener noreferrer">{1}</a></h3>' -f $link.id, $name } else { "        <h3>$name</h3>" }
     if (!$link) { '        <p class="small">We have no Steam page for this mod.</p>' } elseif ($link.title -cne $m.Name) { '        <p class="small">On Steam: {0}</p>' -f (Format-Text $link.title) }
     '        <p><span class="grade {0}">{1}</span></p>' -f $m.Grade, $grades[$m.Grade]
     if ($m.Day) { '        <p class="small">Tested {0}</p>' -f (Format-Day $m.Day) }
     $steam = if ($link) { "https://steamcommunity.com/sharedfiles/filedetails/?id=$($link.id)" } else { '' }
     $report = "$repo/issues/new?template=problem.yml&title=$([uri]::EscapeDataString("Problem: $($m.Name)"))&mod=$([uri]::EscapeDataString($m.Name))&steam=$([uri]::EscapeDataString($steam))"
-    '        <p class="small"><a href="{0}" rel="noopener noreferrer" aria-label="Report a problem with {1}">Report a problem</a></p>' -f (Format-Text $report), $name
+    '        <p class="small"><a href="{0}" target="_blank" rel="noopener noreferrer" aria-label="Report a problem with {1}">Report a problem</a></p>' -f (Format-Text $report), $name
     '      </div>'
     '      <dl>'
     if ($m.Avoid) { '        <div class="avoid"><dt>{0}</dt><dd>{1}</dd></div>' -f $(if ($m.Grade -eq 'broken') { 'Problem' } else { 'Watch out' }), (Format-Text $m.Avoid) }
