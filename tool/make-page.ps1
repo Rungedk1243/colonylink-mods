@@ -6,11 +6,12 @@
     The results are worked out from the list in the same way as in the game: nobody writes them by hand. They are kept in
     results/, one file for each version of RimWorld and ColonyLink. The page shows the newest, and people can choose an older one.
     Without -List the page is made again from what is kept.
-    The links to Steam are in steam-links.json. With -Workshop, mods without a link are looked up in that folder of
-    installed Workshop mods by their package id, and Steam is asked for their titles. Compare those that differ.
+    The links to Steam are in steam-links.json. With -Workshop, Steam is asked for the titles of new mods. Compare those that
+    differ. The list has their numbers; for a mod without one, the folder of installed Workshop mods is searched for its package id.
     A mod without a link gets a line that says so.
-    With -Workshop the versions of the mods are read from the installed mods, but only when their files are the tested ones.
-    A mod without a version number gets the date of its update on Steam. Otherwise it is unknown.
+    The list also says which version of a mod was tested, or the date of its update on Steam, and what else the mod needs.
+    Lists before ColonyLink 0.6.1 do not. For those, -Workshop reads the versions from the installed mods, but only when their
+    files are the tested ones. Otherwise the version is unknown.
     The bar at the top shows what checked.json says. With -Workshop, Steam is asked again: is the installed game the one that
     everybody gets now, and when was each mod updated? The date changes only when both got an answer.
 
@@ -99,8 +100,9 @@ if ($List) {
     $root = (Read-Xml (Resolve-Path -LiteralPath $List).Path).DocumentElement
     if ($root.Name -ne 'testedMods' -or !$root.GetAttribute('game')) { throw 'This is not a list of tested mods.' }
     $mods = foreach ($e in $root.SelectNodes('mod')) {
-        $unknown = $e.SelectNodes('*') | Where-Object { $_.Name -notin 'run', 'action', 'limit', 'broken' }
-        if ($unknown) { throw "$($e.GetAttribute('id')): unknown element $($unknown[0].Name). The list is newer than this script." }
+        $unknown = @($e.SelectNodes('*') | Where-Object { $_.LocalName -notin 'run', 'action', 'limit', 'broken', 'needs' }) +
+            @($e.Attributes | Where-Object { $_.Name -notin 'id', 'name', 'files', 'workshop', 'version', 'updated', 'compat' })
+        if ($unknown) { throw "$($e.GetAttribute('id')): $($unknown[0].LocalName) is unknown. The list is newer than this script." }
         $runs = @($e.SelectNodes('run'))
         $actions = @($e.SelectNodes('action'))
         if ($actions | Where-Object { $_.GetAttribute('tried') -notin 'yes', 'no' }) { throw "$($e.GetAttribute('id')): an action must say whether it was tried." }
@@ -114,6 +116,13 @@ if ($List) {
             Avoid = if ($broken) { $broken.InnerText.Trim() } elseif ($limit) { $limit.InnerText.Trim() } else { '' }
             Day = $runs | ForEach-Object { [datetime]::ParseExact($_.GetAttribute('date'), 'yyyy-MM-dd', $culture) } | Sort-Object | Select-Object -Last 1
             Builds = @($runs | ForEach-Object { [version]$_.GetAttribute('build') })
+            Runs = $runs; Workshop = $e.GetAttribute('workshop'); Version = $e.GetAttribute('version'); Updated = $e.GetAttribute('updated')
+            Compat = $e.GetAttribute('compat') -eq 'yes'
+            Needs = @($e.SelectNodes('needs') | ForEach-Object {
+                $need = [ordered]@{ id = $_.GetAttribute('id'); name = $_.GetAttribute('name') }
+                if ($_.GetAttribute('workshop')) { $need.workshop = $_.GetAttribute('workshop') }
+                $need
+            })
             # The same rule as in the game (TestedMod.Grade).
             Grade = if (!$runs) { 'nottested' } elseif ($broken) { 'broken' } elseif ($limit) { 'limits' }
                 elseif ($actions -and !$open -and 'scene' -in $kinds -and 'hour' -in $kinds) { 'works' } else { 'partly' }
@@ -129,15 +138,18 @@ if ($List) {
 
 $links = Read-Table $linkFile
 $missing = @($mods | Where-Object { !$links.ContainsKey($_.Id) })
+$wrong = @($mods | Where-Object { $_.Workshop -and $links.ContainsKey($_.Id) -and $links[$_.Id].id -ne $_.Workshop })
+if ($wrong) { throw "$($wrong.Name -join ', '): the list has another Steam number than steam-links.json." }
 if ($Workshop -and $missing) {
+    $found = @{}
+    foreach ($m in $missing | Where-Object Workshop) { $found[$m.Workshop] = $m.Id }
     $folders = @{}
-    foreach ($about in Get-ChildItem -Path (Join-Path $Workshop '*/About/About.xml')) {
+    if ($missing | Where-Object { !$_.Workshop }) { foreach ($about in Get-ChildItem -Path (Join-Path $Workshop '*/About/About.xml')) {
         # A few mods have files that cannot be read. If one of ours is among them, it ends without a link, and the end says so.
         try { $id = (Read-Xml $about.FullName).DocumentElement.SelectSingleNode('*[translate(name(), "PCKAGEID", "pckageid") = "packageid"]').InnerText.Trim().ToLowerInvariant() } catch { continue }
         if ($id -in $mods.Id -and $about.Directory.Parent.Name -match '^\d+$') { $folders[$about.Directory.Parent.Name] = $id }
-    }
-    $found = @{}
-    foreach ($number in $folders.Keys) { if ($folders[$number] -in $missing.Id) { $found[$number] = $folders[$number] } }
+    } }
+    foreach ($number in $folders.Keys) { if ($folders[$number] -in $missing.Id -and $folders[$number] -notin $found.Values) { $found[$number] = $folders[$number] } }
     if ($found.Count) {
         $ask = @{ itemcount = $found.Count }
         $n = 0
@@ -169,8 +181,16 @@ if ($List) {
         if ($m.Avoid) { $r.avoid = $m.Avoid }
         $r.tried = $m.Tried
         $r.open = $m.Open
+        # The full number of RimWorld in the tests with this ColonyLink.
+        $full = @($m.Runs | Where-Object { $_.GetAttribute('build') -eq "$build" -and $_.GetAttribute('game') } | ForEach-Object { $_.GetAttribute('game') } | Select-Object -Unique)
+        if ($full.Count -eq 1) { $r.rimworld = $full[0] }
+        if ($m.Needs) { $r.needs = $m.Needs }
+        if ($m.Compat) { $r.compat = $true }
         $same = $kept.mods | Where-Object { $_ -and $m.Files -and $_.id -eq $m.Id -and $_.files -eq $m.Files -and $_.updated -and $_.updated -le $r.tested } | Select-Object -First 1
-        if ($same) {
+        if ($m.Updated) {
+            if ($m.Version) { $r.version = $m.Version }
+            $r.updated = $m.Updated
+        } elseif ($same) {
             if ($same.version) { $r.version = $same.version }
             $r.updated = $same.updated
         } elseif ($Workshop -and $m.Files -and $links.ContainsKey($m.Id)) {
@@ -227,7 +247,15 @@ if ($Workshop) {
 }
 if (!$checked.game -or !$checked.date) { throw 'Nobody has checked for updates yet. Run the script with -Workshop.' }
 function Read-Day([string]$text) { [datetime]::ParseExact($text, 'yyyy-MM-dd', $culture) }
-function Test-Behind($m) { $m.tested -and $checked.updated[$m.id] -and $checked.updated[$m.id] -gt $m.tested }
+function Format-Need($need) {
+    # The name as on this page, when the mod is on it.
+    $known = $newest.mods | Where-Object { $_.id -eq $need.id } | Select-Object -First 1
+    $name = Format-Text $(if ($known) { $known.name } else { $need.name })
+    if ($need.workshop -notmatch '^\d+$') { return $name }
+    '<a href="https://steamcommunity.com/sharedfiles/filedetails/?id={0}" target="_blank" rel="noopener noreferrer">{1}</a>' -f $need.workshop, $name
+}
+# Is there a newer update than the one we tested? The day of the test counts only when nobody knows which one that was.
+function Test-Behind($m) { $m.tested -and $checked.updated[$m.id] -and $checked.updated[$m.id] -gt $(if ($m.updated) { $m.updated } else { $m.tested }) }
 
 $rows = foreach ($version in $kept) { foreach ($m in $version.mods | Sort-Object { $_.name }) {
     $link = $links[$m.id]
@@ -240,9 +268,9 @@ $rows = foreach ($version in $kept) { foreach ($m in $version.mods | Sort-Object
     '        <p><span class="grade {0}">{1}</span></p>' -f $m.grade, $grades[$m.grade]
     if ($m.tested) {
         $own = if ($m.version) { "Mod $($m.version)" } elseif ($m.updated) { 'Mod updated ' + (Read-Day $m.updated).ToString('d MMM yyyy', $culture) } else { 'Mod version unknown' }
-        '        <p class="tags"><span>RimWorld {0}</span> <span>ColonyLink {1}</span> <span>{2}</span></p>' -f $version.game, $version.colonylink, (Format-Text $own)
+        '        <p class="tags"><span>RimWorld {0}</span> <span>ColonyLink {1}</span> <span>{2}</span></p>' -f $(if ($m.rimworld) { $m.rimworld } else { $version.game }), $version.colonylink, (Format-Text $own)
         '        <p class="small">Tested {0}</p>' -f (Format-Day (Read-Day $m.tested))
-        if (Test-Behind $m) { '        <p class="small">Updated on Steam {0}, after our test</p>' -f (Format-Day (Read-Day $checked.updated[$m.id])) }
+        if (Test-Behind $m) { '        <p class="small">Updated on Steam {0}, after the version we tested</p>' -f (Format-Day (Read-Day $checked.updated[$m.id])) }
     }
     $steam = if ($link) { "https://steamcommunity.com/sharedfiles/filedetails/?id=$($link.id)" } else { '' }
     $report = "$repo/issues/new?template=problem.yml&title=$([uri]::EscapeDataString("Problem: $($m.name)"))&mod=$([uri]::EscapeDataString($m.name))&steam=$([uri]::EscapeDataString($steam))"
@@ -250,6 +278,8 @@ $rows = foreach ($version in $kept) { foreach ($m in $version.mods | Sort-Object
     '      </div>'
     '      <dl>'
     if ($m.avoid) { '        <div class="avoid"><dt>{0}</dt><dd>{1}</dd></div>' -f $(if ($m.grade -eq 'broken') { 'Problem' } else { 'Watch out' }), (Format-Text $m.avoid) }
+    $needs = @($m.needs | Where-Object { $_ } | ForEach-Object { Format-Need $_ }) + @(if ($m.compat) { 'ColonyLink Compat, for playing together' })
+    if ($needs) { '        <div><dt>Needs</dt><dd>{0}.</dd></div>' -f ($needs -join '<br>') }
     if ($m.grade -ne 'nottested') { '        <div><dt>Tried</dt><dd>{0}</dd></div>' -f $(if ($m.tried) { Format-List $m.tried } else { 'Only that it runs in a shared game.' }) }
     if ($m.open) { '        <div><dt>Not tried</dt><dd>{0}</dd></div>' -f (Format-List $m.open) }
     '      </dl>'

@@ -1,7 +1,7 @@
 # RimWorld mods tested with ColonyLink
 
 <!-- now -->
-**RimWorld** 1.7.5041 | **ColonyLink** 0.6.0 | **Last checked for updates** 31 December 2026
+**RimWorld** 1.7.5041 | **ColonyLink** 0.6.1 | **Last checked for updates** 31 December 2026
 <!-- /now -->
 
 The page: https://rungedk1243.github.io/colonylink-mods/
@@ -17,7 +17,8 @@ It shows which RimWorld mods have been tested in a shared game with ColonyLink, 
 ```
 
 - `-List` is the list of a release. Its results are kept in `tool/results`, one file for each version of RimWorld and ColonyLink. The page shows the newest, and the two menus have the older ones. Without `-List` the page is made again from what is kept.
-- `-Workshop` is the folder of the installed Workshop mods. The script finds the Steam numbers of new mods there and asks Steam for their titles (compare those that differ). It also reads the version of each mod, but only when the installed files are the tested ones. Do this soon after the test, before Steam updates more of them.
+- The list says which version of each mod was tested, what the mod needs, and its Steam number. It must have the tests of the new ColonyLink: the script takes the version of ColonyLink from the newest test, not from the name of the release.
+- `-Workshop` is the folder of the installed Workshop mods. With it, the script asks Steam for the titles of new mods (compare those that differ). For lists before ColonyLink 0.6.1 it also reads the version of each mod there, but only when the installed files are the tested ones.
 - With `-Workshop`, the script also asks Steam for updates and fills in the bar at the top: the version of RimWorld that everybody gets now, the newest ColonyLink with results, and the day of the check. A mod with an update after its test says so on the page. Run it again after an update of the game, also when there is no new list.
 
 The files:
