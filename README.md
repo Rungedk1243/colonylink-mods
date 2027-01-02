@@ -1,7 +1,7 @@
 # RimWorld mods tested with ColonyLink
 
 <!-- now -->
-**RimWorld** 1.7.5041 | **ColonyLink** 0.6.1 | **Last checked for updates** 31 December 2026
+**RimWorld** 1.7.5041 | **ColonyLink** 0.7.0 | **Last checked for updates** 2 January 2027
 <!-- /now -->
 
 The page: https://rungedk1243.github.io/colonylink-mods/
