@@ -262,10 +262,12 @@ $rows = foreach ($version in $kept) { foreach ($m in $version.mods | Sort-Object
     if ($link -and $link.id -notmatch '^\d+$') { throw "$($m.id): the Steam number is not a number." }
     $name = Format-Text $m.name
     '    <li class="mod" data-grade="{0}" data-game="{1}" data-colonylink="{2}"{3}>' -f $m.grade, $version.game, $version.colonylink, $(if ($version -ne $newest) { ' hidden' })
+    '      <details>'
+    '      <summary><h3>{0}</h3> <span class="grade {1}">{2}</span></summary>' -f $name, $m.grade, $grades[$m.grade]
+    '      <div class="more">'
     '      <div>'
-    if ($link) { '        <h3><a href="https://steamcommunity.com/sharedfiles/filedetails/?id={0}" target="_blank" rel="noopener noreferrer">{1}</a></h3>' -f $link.id, $name } else { "        <h3>$name</h3>" }
+    if ($link) { '        <p><a href="https://steamcommunity.com/sharedfiles/filedetails/?id={0}" target="_blank" rel="noopener noreferrer" aria-label="See {1} on Steam">See it on Steam</a></p>' -f $link.id, $name }
     if (!$link) { '        <p class="small">We have no Steam page for this mod.</p>' } elseif ($link.title -cne $m.name) { '        <p class="small">On Steam: {0}</p>' -f (Format-Text $link.title) }
-    '        <p><span class="grade {0}">{1}</span></p>' -f $m.grade, $grades[$m.grade]
     if ($m.tested) {
         $own = if ($m.version) { "Mod $($m.version)" } elseif ($m.updated) { 'Mod updated ' + (Read-Day $m.updated).ToString('d MMM yyyy', $culture) } else { 'Mod version unknown' }
         '        <p class="tags"><span>RimWorld {0}</span> <span>ColonyLink {1}</span> <span>{2}</span></p>' -f $(if ($m.rimworld) { $m.rimworld } else { $version.game }), $version.colonylink, (Format-Text $own)
@@ -283,6 +285,8 @@ $rows = foreach ($version in $kept) { foreach ($m in $version.mods | Sort-Object
     if ($m.grade -ne 'nottested') { '        <div><dt>Tried</dt><dd>{0}</dd></div>' -f $(if ($m.tried) { Format-List $m.tried } else { 'Only that it runs in a shared game.' }) }
     if ($m.open) { '        <div><dt>Not tried</dt><dd>{0}</dd></div>' -f (Format-List $m.open) }
     '      </dl>'
+    '      </div>'
+    '      </details>'
     '    </li>'
 } }
 $behind = @($newest.mods | Where-Object { Test-Behind $_ })
